@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  buyers-service:
+    build: .
+    ports:
+      - "3006:3006"
+    environment:
+      - NODE_ENV=development
+      - MONGODB_URI=mongodb://mongo:27017/presidential_digs_crm
+    env_file:
+      - ./env.development
+    volumes:
+      - .:/app
+      - /app/node_modules
+    networks:
+      - buyers-network
+    depends_on:
+      - mongo
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:6.0
+    ports:
+      - "27017:27017"
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=admin
+      - MONGO_INITDB_ROOT_PASSWORD=password
+      - MONGO_INITDB_DATABASE=presidential_digs_crm
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - buyers-network
+
+volumes:
+  mongo_data:
+
+networks:
+  buyers-network:
+    driver: bridge
